@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <title>Blog App</title>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-zinc-900 via-black to-zinc-800 text-white mb-5">
+
+    <!-- ===== Navbar (Common) ===== -->
+    <nav class="fixed top-0 left-0 w-full z-50 mt-2">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center
+                    bg-white/10 backdrop-blur-md border-b border-white/20">
+            
+            <h1 class="text-2xl font-bold tracking-tight">Blog App</h1>
+
+            <div class="flex gap-6 text-sm">
+                <a href="/" class="hover:text-blue-400">Home</a>
+                <% if(user) { %>
+                    <a href="/profile" class="hover:text-blue-400"><%= user.username %></a>
+                    <a href="/logout" class="hover:text-red-400">Logout</a>
+                <% } else{ %>
+                    <a href="/login" class="hover:text-blue-400">Login</a>
+                    <a href="/register" class="hover:text-blue-400">Register</a>
+                <% } %>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Spacer for fixed navbar -->
+    <div class="h-24"></div>
+
+    <!-- ===== Main Content ===== -->
+    <main class="max-w-7xl mx-auto px-6">
+        
+        <% if (success.length > 0) { %>
+            <div class="flash-message bg-green-600 text-white p-2 rounded mb-2">
+                <%= success %>
+            </div>
+        <% } %>
+
+        <% if (error.length > 0) { %>
+            <div class="flash-message bg-red-600 text-white p-2 rounded mb-2">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <h2 class="text-3xl font-semibold tracking-tight mb-8">
+            Latest Posts
+        </h2>
+
+        <!-- ===== Posts Grid ===== -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+
+
+            <!-- ===== Fetching Post Card ===== -->
+             <% posts.reverse().forEach(function(obj){ %>
+                <div class="post-card bg-white/10 backdrop-blur-md border border-white/20
+                            rounded-2xl p-6 shadow-xl">
+                    
+                    <h3 class="text-xl font-semibold">
+                        <%= obj.title %>
+                    </h3>
+    
+                    <p class="text-white/60 text-sm mt-2">
+                        <%= obj.content %>
+                    </p>
+    
+                    <div class="flex justify-between items-center mt-6 text-sm">
+                        <span class="text-white/50">by <%= obj.user.username %></span>
+    
+                        <div class="flex gap-4">
+                                <% const isLiked = obj.likes.includes(userid); %>
+                                <button 
+                                    class="like-btn"
+                                    data-id="<%= obj._id %>"
+                                    style="cursor: pointer;">
+                                     <span class="heart <%= isLiked ? 'liked' : '' %>"><%= isLiked ? "❤️" : "🤍" %></span> <span class="like-count"><%= obj.likes.length %></span>
+                                </button>
+                            <button class="hover:text-blue-400 cursor-pointer" onclick="openComments(this)">💬 <%= obj.comments.length %></button>
+                        </div>
+                    </div>
+            
+                    <!-- COMMENTS PANEL -->
+                    <div class="comments-panel hidden mt-4
+                                bg-white/10 backdrop-blur-lg
+                                border border-white/20
+                                rounded-xl p-4">
+                                
+
+                        <!-- HEADER -->
+                        <div class="flex justify-between items-center mb-3">
+
+                            <h4 class="text-lg font-semibold">
+                                Comments
+                            </h4>
+                            
+
+                            <!-- CLOSE -->
+                            <button onclick="closeComments(this)"
+                                    class="text-zinc-400 hover:text-red-400 text-lg">
+                                ✖
+                            </button>
+                        </div>
+                        
+                        <% if(obj.comments.length > 0) { %>
+                            <% obj.comments.forEach(function(comData){ %>
+    
+                                <!-- COMMENTS LIST -->
+                                <div class="space-y-3 max-h-40 overflow-y-auto pr-2">
+
+                                    <div class="mt-1 bg-black/30 rounded-md p-2 text-sm 
+                                                flex justify-between items-center">
+
+                                        <!-- LEFT SIDE (Comment Text) -->
+                                        <div class="flex items-center gap-3">
+                                            <img 
+                                                src="/images/uploads/<%= comData.user.profilepic %>" 
+                                                alt="Profile Picture"
+                                                class="w-12 h-12 rounded-full object-cover border-4 border-white/20 shadow-lg hover:scale-105 transition duration-300"
+                                            >
+                                            <div>
+                                                <span class="font-semibold"><%= comData.user.username %>:</span>
+                                                <%= comData.text %>
+                                            </div>
+                                        </div>
+
+                                        <% if(user){ %>
+                                            <% if(user._id.toString() === comData.user._id.toString()){ %>
+                                                <!-- RIGHT SIDE (Like Button) -->
+                                                <div>
+                                                    
+                                                    <form action="/commentEdit/<%= obj._id %>/<%= comData._id %>" method="get">
+                                                        <button type="submit" class="hover:text-yellow-400 transition duration-200 cursor-pointer">✏️</button>
+                                                    </form>
+        
+                                                    <form action="/commentDelete/<%= obj._id %>/<%= comData._id %>" method="post">
+                                                        <button type="submit" class="hover:text-red-500 transition duration-200 cursor-pointer">🗑️</button>
+                                                    </form>
+        
+                                                </div>
+                                            <% } %>
+                                        <% } %>
+
+                                    </div>
+
+                                </div>
+
+                            
+                            <% }) %>
+                            
+                        <% } else{ %>
+                            <div class="space-y-3 max-h-40 overflow-y-auto pr-2">
+                                    
+                                    <div class="bg-black/30 rounded-md p-2 text-sm">
+                                        No Comments Yet
+                                    </div>
+                                                                    
+                                </div>
+                        <% } %>
+
+                        <!-- ADD COMMENT  -->
+                       <div class="mt-4">
+                        <form action="/comment/<%= obj._id %>" method="POST">
+                            
+                            <textarea 
+                            rows="2"
+                            name="text"
+                            placeholder="Write your comment..."
+                            required
+                            class="w-full bg-zinc-900/70 text-white
+                            rounded-md p-2 outline-none resize-none
+                            focus:ring-2 ring-blue-500"></textarea>
+
+                            <button
+                            type="submit"
+                            class="mt-2 px-4 py-1 bg-blue-600
+                            hover:bg-blue-700 rounded-md text-sm">
+                            Comment
+                            </button>
+
+                         </form>
+                        </div>
+
+                    </div>
+                   
+
+
+                </div>
+             <% }) %>
+
+            <!-- ===== Post Card (Dummy) ===== -->
+            <div class="post-card bg-white/10 backdrop-blur-md border border-white/20
+                        rounded-2xl p-6 shadow-xl">
+                
+                <h3 class="text-xl font-semibold">
+                    My First Blog Post
+                </h3>
+
+                <p class="text-white/60 text-sm mt-2">
+                    Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                    Minima, unde.
+                </p>
+
+                <div class="flex justify-between items-center mt-6 text-sm">
+                    <span class="text-white/50">by Bharat</span>
+
+                    <div class="flex gap-4">
+                        <button class="hover:text-red-400">❤️ 12</button>
+                        <button class="hover:text-blue-400 cursor-pointer" onclick="openComments(this)">💬 4</button>
+                    </div>
+                </div>
+                
+                <!-- COMMENTS PANEL -->
+                    <div class="comments-panel hidden mt-4
+                                bg-white/10 backdrop-blur-lg
+                                border border-white/20
+                                rounded-xl p-4">
+
+                        <!-- HEADER -->
+                        <div class="flex justify-between items-center mb-3">
+                            <h4 class="text-lg font-semibold">
+                                Comments
+                            </h4>
+
+                            <!-- CLOSE -->
+                            <button onclick="closeComments(this)"
+                                    class="text-zinc-400 hover:text-red-400 text-lg">
+                                ✖
+                            </button>
+                        </div>
+
+                        <!-- COMMENTS LIST -->
+                        <div class="space-y-3 max-h-40 overflow-y-auto pr-2">
+
+                            <div class="bg-black/30 rounded-md p-2 text-sm">
+                                <span class="font-semibold">Amit:</span>
+                                Nice post 👍
+                            </div>
+
+                            <div class="bg-black/30 rounded-md p-2 text-sm">
+                                <span class="font-semibold">Riya:</span>
+                                Very helpful 🔥
+                            </div>
+
+                            <div class="bg-black/30 rounded-md p-2 text-sm">
+                                <span class="font-semibold">Sohan:</span>
+                                Waiting for next part 👀
+                            </div>
+
+                        </div>
+
+                        <!-- ADD COMMENT -->
+                        <div class="mt-4">
+                            <textarea
+                                rows="2"
+                                placeholder="Write your comment..."
+                                class="w-full bg-zinc-900/70 text-white
+                                    rounded-md p-2 outline-none resize-none
+                                    focus:ring-2 ring-blue-500"></textarea>
+
+                            <button
+                                class="mt-2 px-4 py-1 bg-blue-600
+                                    hover:bg-blue-700 rounded-md text-sm">
+                                Comment
+                            </button>
+                        </div>
+
+                    </div>
+            </div>
+
+            <!-- ===== Post Card ===== -->
+            <div class="post-card bg-white/10 backdrop-blur-md border border-white/20
+                        rounded-2xl p-6 shadow-xl">
+
+                <h3 class="text-xl font-semibold">
+                    Why I Love Node.js
+                </h3>
+
+                <p class="text-white/60 text-sm mt-2">
+                    Node.js makes backend development fast and enjoyable.
+                </p>
+
+                <div class="flex justify-between items-center mt-6 text-sm">
+                    <span class="text-white/50">by Pawan</span>
+
+                    <div class="flex gap-4">
+                        <button class="hover:text-red-400">❤️ 30</button>
+                        <button class="hover:text-blue-400 cursor-pointer" onclick="openComments(this)">💬 10</button>
+                    </div>
+                </div>
+
+                <!-- COMMENTS PANEL -->
+                    <div class="comments-panel hidden mt-4
+                                bg-white/10 backdrop-blur-lg
+                                border border-white/20
+                                rounded-xl p-4">
+
+                        <!-- HEADER -->
+                        <div class="flex justify-between items-center mb-3">
+                            <h4 class="text-lg font-semibold">
+                                Comments
+                            </h4>
+
+                            <!-- CLOSE -->
+                            <button onclick="closeComments(this)"
+                                    class="text-zinc-400 hover:text-red-400 text-lg">
+                                ✖
+                            </button>
+                        </div>
+
+                        <!-- COMMENTS LIST -->
+                        <div class="space-y-3 max-h-40 overflow-y-auto pr-2">
+
+                            <div class="bg-black/30 rounded-md p-2 text-sm">
+                                <span class="font-semibold">Amit:</span>
+                                Nice post 👍
+                            </div>
+
+                            <div class="bg-black/30 rounded-md p-2 text-sm">
+                                <span class="font-semibold">Riya:</span>
+                                Very helpful 🔥
+                            </div>
+
+                            <div class="bg-black/30 rounded-md p-2 text-sm">
+                                <span class="font-semibold">Sohan:</span>
+                                Waiting for next part 👀
+                            </div>
+
+                        </div>
+
+                        <!-- ADD COMMENT -->
+                        <div class="mt-4">
+                            <textarea
+                                rows="2"
+                                placeholder="Write your comment..."
+                                class="w-full bg-zinc-900/70 text-white
+                                    rounded-md p-2 outline-none resize-none
+                                    focus:ring-2 ring-blue-500"></textarea>
+
+                            <button
+                                class="mt-2 px-4 py-1 bg-blue-600
+                                    hover:bg-blue-700 rounded-md text-sm">
+                                Comment
+                            </button>
+                        </div>
+
+                    </div>
+            </div>
+
+            <!-- ===== Post Card ===== -->
+            <div class="post-card bg-white/10 backdrop-blur-md border border-white/20
+                        rounded-2xl p-6 shadow-xl">
+
+                <h3 class="text-xl font-semibold">
+                    Learning Full Stack
+                </h3>
+
+                <p class="text-white/60 text-sm mt-2">
+                    Express + EJS + MongoDB = ❤️
+                </p>
+
+                <div class="flex justify-between items-center mt-6 text-sm">
+                    <span class="text-white/50">by Admin</span>
+
+                    <div class="flex gap-4">
+                        <button class="hover:text-red-400">❤️ 99</button>
+                        <button class="hover:text-blue-400 cursor-pointer" onclick="openComments(this)">💬 25</button>
+                    </div>
+                </div>
+
+                <!-- COMMENTS PANEL -->
+                    <div class="comments-panel hidden mt-4
+                                bg-white/10 backdrop-blur-lg
+                                border border-white/20
+                                rounded-xl p-4">
+
+                        <!-- HEADER -->
+                        <div class="flex justify-between items-center mb-3">
+                            <h4 class="text-lg font-semibold">
+                                Comments
+                            </h4>
+
+                            <!-- CLOSE -->
+                            <button onclick="closeComments(this)"
+                                    class="text-zinc-400 hover:text-red-400 text-lg">
+                                ✖
+                            </button>
+                        </div>
+
+                        <!-- COMMENTS LIST -->
+                        <div class="space-y-3 max-h-40 overflow-y-auto pr-2">
+
+                            <div class="bg-black/30 rounded-md p-2 text-sm">
+                                <span class="font-semibold">Amit:</span>
+                                Nice post 👍
+                            </div>
+
+                            <div class="bg-black/30 rounded-md p-2 text-sm">
+                                <span class="font-semibold">Riya:</span>
+                                Very helpful 🔥
+                            </div>
+
+                            <div class="bg-black/30 rounded-md p-2 text-sm">
+                                <span class="font-semibold">Sohan:</span>
+                                Waiting for next part 👀
+                            </div>
+
+                        </div>
+
+                        <!-- ADD COMMENT -->
+                        <div class="mt-4">
+                            <textarea
+                                rows="2"
+                                placeholder="Write your comment..."
+                                class="w-full bg-zinc-900/70 text-white
+                                    rounded-md p-2 outline-none resize-none
+                                    focus:ring-2 ring-blue-500"></textarea>
+
+                            <button
+                                class="mt-2 px-4 py-1 bg-blue-600
+                                    hover:bg-blue-700 rounded-md text-sm">
+                                Comment
+                            </button>
+                        </div>
+
+                    </div>
+
+            </div>
+
+            <script>
+
+                function openComments(btn) {
+                    const post = btn.closest('.post-card');
+                    post.querySelector('.comments-panel').classList.remove('hidden');
+                }
+
+                function closeComments(btn) {
+                    const panel = btn.closest('.comments-panel');
+                    panel.classList.add('hidden');
+                }
+
+                document.querySelectorAll(".like-btn").forEach(button => {
+                    button.addEventListener("click", async function (e) {
+
+                    e.preventDefault();
+
+                    const postId = this.dataset.id;
+
+                    const res = await fetch(`/like/${postId}`, {
+                        method: "POST",
+                        headers: {
+                            "Accept": "application/json"
+                        }
+                    });
+
+                    if (res.status === 401) {
+                        const data = await res.json();
+                        window.location.href = data.redirect;
+                        return;
+                    }
+
+                    const data = await res.json();
+
+                    this.querySelector(".like-count").textContent = data.likesCount;
+
+                    const heart = this.querySelector(".heart");
+
+                    if (data.liked) {
+                        heart.textContent = "❤️";
+                    } else {
+                        heart.textContent = "🤍";
+                    }
+
+                    });
+                });
+
+                document.addEventListener("DOMContentLoaded", () => {
+
+                setTimeout(() => {
+                    document.querySelectorAll(".flash-message").forEach(msg => {
+                    msg.classList.add("opacity-0", "transition", "duration-500");
+
+                    setTimeout(() => msg.remove(), 500);
+                    });
+                }, 2000);
+
+                });
+
+            </script>
+
+
+        </div>
+    </main>
+
+
+</body>
+</html>

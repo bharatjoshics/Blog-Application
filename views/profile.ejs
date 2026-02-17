@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Tailwind -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <title>My Profile-Blog App</title>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-zinc-900 via-black to-zinc-800 text-white mb-5">
+
+    <!-- ===== Navbar (common) ===== -->
+    <nav class="fixed top-0 left-0 w-full z-50 mt-2">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center
+                    bg-white/10 backdrop-blur-md border-b border-white/20">
+            <h1 class="text-2xl font-bold">Blog App</h1>
+
+            <div class="flex gap-6 text-sm">
+                <a href="/" class="hover:text-blue-400">Home</a>
+                <a href="/logout" class="hover:text-red-400">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Spacer -->
+    <div class="h-25"></div>
+
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- ===== Left: Profile Card ===== -->
+        <div class="bg-white/10 backdrop-blur-md border border-white/20
+            rounded-2xl p-6 h-fit text-center relative">
+
+            <!-- Profile Picture Section -->
+            <div class="relative w-28 h-28 mx-auto mb-4">
+                <form action="/uploadProfilePic" 
+                      method="POST" 
+                      enctype="multipart/form-data">
+
+                    <!-- Profile Image -->
+                    <img 
+                        src="/images/uploads/<%= user.profilepic %>" 
+                        alt="Profile Picture"
+                        class="w-28 h-28 rounded-full object-cover border-4 border-white/20 shadow-lg hover:scale-105 transition duration-300"
+                    >
+    
+                    <!-- Edit Icon (Overlay) -->
+                    <label 
+                        class="absolute bottom-0 right-0 bg-blue-600
+                            hover:bg-blue-700 transition
+                            w-8 h-8 flex items-center justify-center
+                            rounded-full cursor-pointer text-white text-sm shadow-md">
+                        ✏️
+                        <input type="file" name="profilepic" class="hidden" onchange="this.form.submit()">
+                    </label>
+                </form>
+            </div>
+
+            <!-- Profile Info -->
+            <h2 class="text-xl font-semibold mb-4">My Profile</h2>
+
+            <p class="text-sm text-white/70">Username:</p>
+            <p class="mb-2 font-medium"><%= user.username %></p>
+
+            <p class="text-sm text-white/70">Email:</p>
+            <p class="font-medium"><%= user.email %></p>
+
+        </div>
+
+
+        <!-- ===== Right: Posts Section ===== -->
+        <div class="lg:col-span-2 space-y-6">
+
+            <% if (success.length > 0) { %>
+                <div class="flash-message bg-green-600 text-white p-2 rounded mb-2">
+                    <%= success %>
+                </div>
+            <% } %>
+
+            <% if (error.length > 0) { %>
+                <div class="flash-message bg-red-600 text-white p-2 rounded mb-2">
+                    <%= error %>
+                </div>
+            <% } %>
+
+            <!-- ===== Create New Post ===== -->
+            <div class="bg-white/10 backdrop-blur-md border border-white/20
+                        rounded-2xl p-6">
+
+                <h2 class="text-xl font-semibold mb-4">Create New Post</h2>
+
+                <form action="/create" method="post" class="space-y-3">
+                    <input
+                        type="text"
+                        name="title"
+                        placeholder="Post title"
+                        class="w-full px-4 py-2 rounded-md bg-zinc-900/70
+                               border border-white/20 outline-none"
+                        required
+                    />
+
+                    <textarea
+                        name="content"
+                        placeholder="Write something..."
+                        rows="4"
+                        class="w-full px-4 py-2 rounded-md bg-zinc-900/70
+                               border border-white/20 outline-none resize-none"
+                        required
+                    ></textarea>
+
+                    <button
+                        type="submit"
+                        class="bg-blue-600 hover:bg-blue-700 px-5 py-2 rounded-md cursor-pointer">
+                        Publish
+                    </button>
+                </form>
+            </div>
+
+            <!-- ===== User Posts ===== -->
+            <div>
+                <h2 class="text-2xl font-semibold mb-4">My Posts</h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                    <!-- ===== Fetching Post ===== -->
+                     <% user.posts.reverse().forEach(function(post){ %>
+                        <div class="bg-white/10 backdrop-blur-md border border-white/20
+                                    rounded-2xl p-5">
+    
+                            <h3 class="text-lg font-semibold mb-2">
+                                <%= post.title %>
+                            </h3>
+    
+                            <p class="text-sm text-white/70 mb-4">
+                                <%= post.content %>
+                            </p>
+    
+                            <div class="flex gap-3 text-sm">
+                                <form action="/edit/<%= post._id %>" method="get">
+                                   <button type="submit" class="px-3 py-1 bg-yellow-600/80
+                                          hover:bg-yellow-700 rounded-md cursor-pointer">
+                                    Edit
+                                   </button>
+                                </form>
+    
+                                <form action="/delete/<%= post._id %>" method="post">
+                                   <button type="submit" class="px-3 py-1 bg-red-600/80
+                                          hover:bg-red-700 rounded-md cursor-pointer">
+                                    Delete
+                                   </button>
+                                </form>
+                            </div>
+                        </div>
+                     <% }) %>
+                    
+                    <!-- ===== Dummy Post ===== -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20
+                                rounded-2xl p-5">
+
+                        <h3 class="text-lg font-semibold mb-2">
+                            My First Blog Post
+                        </h3>
+
+                        <p class="text-sm text-white/70 mb-4">
+                            This is a dummy post content. Later this will be dynamic.
+                        </p>
+
+                        <div class="flex gap-3 text-sm">
+                            <a href="/posts/edit/1"
+                               class="px-3 py-1 bg-yellow-600/80
+                                      hover:bg-yellow-700 rounded-md">
+                                Edit
+                            </a>
+
+                            <a href="/posts/delete/1"
+                               class="px-3 py-1 bg-red-600/80
+                                      hover:bg-red-700 rounded-md">
+                                Delete
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- ===== Dummy Post 2 ===== -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20
+                                rounded-2xl p-5">
+
+                        <h3 class="text-lg font-semibold mb-2">
+                            Another Personal Post
+                        </h3>
+
+                        <p class="text-sm text-white/70 mb-4">
+                            Glassmorphism UI looks clean and modern.
+                        </p>
+
+                        <div class="flex gap-3 text-sm">
+                            <a href="/posts/edit/2"
+                               class="px-3 py-1 bg-yellow-600/80 rounded-md">
+                                Edit
+                            </a>
+
+                            <a href="/posts/delete/2"
+                               class="px-3 py-1 bg-red-600/80 rounded-md">
+                                Delete
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- ===== Dummy Post 3===== -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20
+                                rounded-2xl p-5">
+
+                        <h3 class="text-lg font-semibold mb-2">
+                            Dummy Post 3
+                        </h3>
+
+                        <p class="text-sm text-white/70 mb-4">
+                            This is a dummy post content. Later this will be dynamic.
+                        </p>
+
+                        <div class="flex gap-3 text-sm">
+                            <a href="/posts/edit/1"
+                               class="px-3 py-1 bg-yellow-600/80
+                                      hover:bg-yellow-700 rounded-md">
+                                Edit
+                            </a>
+
+                            <a href="/posts/delete/1"
+                               class="px-3 py-1 bg-red-600/80
+                                      hover:bg-red-700 rounded-md">
+                                Delete
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+
+        setTimeout(() => {
+            document.querySelectorAll(".flash-message").forEach(msg => {
+            msg.classList.add("opacity-0", "transition", "duration-500");
+
+            setTimeout(() => msg.remove(), 500);
+            });
+        }, 2000);
+
+        });
+    </script>
+
+</body>
+</html>

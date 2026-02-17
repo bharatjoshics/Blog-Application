@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>Edit Post</title>
+</head>
+
+<body class="bg-gradient-to-br from-zinc-900 via-zinc-800 to-black min-h-screen">
+
+    <!-- MAIN -->
+    <div class="flex items-center justify-center min-h-screen px-4">
+
+        <!-- GLASS CARD -->
+        <div class="w-full max-w-2xl p-8 rounded-2xl 
+                    backdrop-blur-xl bg-white/10 
+                    border border-white/20 shadow-xl text-white">
+
+            <h1 class="text-3xl font-bold mb-6 text-center">
+                ✏️ Edit Your Post
+            </h1>
+
+            <!-- EDIT FORM -->
+            <form action="/update/<%= post._id %>" method="POST" class="space-y-4">
+
+                <!-- TITLE -->
+                <div>
+                    <label class="block mb-1 text-sm text-zinc-300">
+                        Title
+                    </label>
+                    <input 
+                        type="text"
+                        name="title"
+                        value="<%= post.title %>"
+                        required
+                        class="w-full px-4 py-2 rounded-md bg-zinc-900/70 
+                               outline-none focus:ring-2 ring-blue-500"
+                    >
+                </div>
+
+                <!-- CONTENT -->
+                <div>
+                    <label class="block mb-1 text-sm text-zinc-300">
+                        Content
+                    </label>
+                    <textarea 
+                        name="content"
+                        rows="6"
+                        required
+                        class="w-full px-4 py-2 rounded-md bg-zinc-900/70 
+                               outline-none resize-none focus:ring-2 ring-blue-500"
+                    ><%= post.content %></textarea>
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="flex justify-between items-center pt-4">
+
+                    <a href="/profile"
+                       class="text-zinc-400 hover:text-white">
+                        ← Cancel
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="px-6 py-2 rounded-md bg-blue-600 
+                               hover:bg-blue-700 transition cursor-pointer">
+                        Update Post
+                    </button>
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>
